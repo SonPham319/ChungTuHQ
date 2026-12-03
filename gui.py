@@ -1266,8 +1266,8 @@ class AppGUI(tk.Tk):
         if m:
             self.plhd_var.set(m.group(1))
 
-        # Default date
-        self.import_date_var.set("12/11/2026")
+        # Default import date to today
+        self.import_date_var.set(datetime.now().strftime('%d/%m/%Y'))
 
         self.analyze_import_data()
 
