@@ -11,6 +11,7 @@ from core.generators import (
     generate_cv_dong_ghep_docx,
     generate_cv_chia_tach_docx,
     generate_fill_script_ahk,
+    split_congvan_pdf,
 )
 
 __all__ = [
@@ -23,4 +24,5 @@ __all__ = [
     'generate_cv_dong_ghep_docx',
     'generate_cv_chia_tach_docx',
     'generate_fill_script_ahk',
+    'split_congvan_pdf',
 ]

@@ -45,6 +45,19 @@ def run_gui_smoke_tests():
         for fn in ('CV CHIA TÁCH 2026BT-VHD.docx', 'NhapKho.xlsx'):
             assert os.path.exists(os.path.join(imp_out, fn)), f"Missing {fn}"
 
+        # Test CongVan PDF split via GUI
+        cv_out = os.path.join(out_root, 'congvan')
+        app.congvan_tab.load_sample_pdf()
+        app.congvan_tab.out_dir_var.set(cv_out)
+        app.congvan_tab.split_pdf()
+        for fn in (
+            'CV ĐÓNG GHÉP 10342026BT-VHD.pdf',
+            'CV ĐÓNG GHÉP 10332026BT-VHD.pdf',
+            'CV CHIA TÁCH 10282026BT-VHD.pdf',
+            'CV CHIA TÁCH 10272026BT-VHD.pdf',
+        ):
+            assert os.path.exists(os.path.join(cv_out, fn)), f"Missing {fn}"
+
     app.destroy()
     print("GUI SMOKE TESTS PASSED 100%!")
 

@@ -15,6 +15,8 @@ from services import (
     analyze_import_tokhai,
     generate_import_documents,
     extract_plhd_from_folder,
+    analyze_congvan_file,
+    split_congvan_documents,
 )
 
 
@@ -97,14 +99,27 @@ def process_import(tokhai_path, plhd_num, date_str, output_dir):
     return res['cv'], res['nhapkho']
 
 
+def process_congvan(pdf_path, output_dir, skip_blank=True):
+    if not os.path.exists(pdf_path):
+        raise FileNotFoundError(f"CongVan PDF file not found: {pdf_path}")
+
+    analysis = analyze_congvan_file(pdf_path, skip_blank=skip_blank)
+    print(f"-> Tổng số trang: {analysis['total_pages']} | Trang trắng bỏ qua: {analysis['blank_pages']}")
+    created = split_congvan_documents(pdf_path, analysis['documents'], output_dir)
+    for p in created:
+        print(f"-> Đã cắt thành công: {p}")
+    return created
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Tự động trích xuất chứng từ Xuất / Nhập Khẩu")
+    parser = argparse.ArgumentParser(description="Tự động trích xuất chứng từ Xuất / Nhập Khẩu & Cắt PDF Công Văn")
     parser.add_argument("--do", help="Đường dẫn tệp Delivery Order (.xlsx)")
     parser.add_argument("--bk", help="Đường dẫn tệp Booking Confirmation hoặc AWB (.pdf / .xlsx)")
     parser.add_argument("--inv", default=None, help="Đường dẫn tệp Invoice (.pdf)")
     parser.add_argument("--pl", default=None, help="Đường dẫn tệp Packing List (.pdf)")
     parser.add_argument("--tokhai", default=None, help="Đường dẫn tệp Tờ khai HQ (.xls) cho luồng Nhập Khẩu")
     parser.add_argument("--plhd", default=None, help="Số PLHĐ cho NhapKho.xlsx")
+    parser.add_argument("--congvan", default=None, help="Đường dẫn tệp PDF Công văn (CongVan.pdf) cần cắt")
     parser.add_argument(
         "--date",
         default=None,
@@ -115,14 +130,16 @@ def main():
     parser.add_argument("--bk-template", default=None, help="Đường dẫn BK template tùy chỉnh")
 
     args = parser.parse_args()
-    if args.tokhai:
+    if args.congvan:
+        process_congvan(args.congvan, args.out)
+    elif args.tokhai:
         date_str = args.date or datetime.now().strftime("%d/%m/%Y")
         process_import(args.tokhai, args.plhd, date_str, args.out)
     elif args.do and args.bk:
         date_str = args.date or (datetime.now() + timedelta(days=1)).strftime("%d/%m/%Y")
         process_shipment(args.do, args.bk, date_str, args.out, args.template, args.bk_template, args.inv, args.pl)
     else:
-        parser.error("Cần cung cấp (--do và --bk) cho Xuất Khẩu hoặc --tokhai cho Nhập Khẩu.")
+        parser.error("Cần cung cấp (--do và --bk), --tokhai, hoặc --congvan.")
 
 
 if __name__ == '__main__':

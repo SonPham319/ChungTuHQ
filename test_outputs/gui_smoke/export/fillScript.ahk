@@ -5,7 +5,7 @@ SetTitleMatchMode 2
 
 F4::{
 	; ngày bắt đầu vận chuyển (ngày làm chứng từ)
-	send "04122026"
+	send "08122026"
 
 	send "{tab}^a{Delete}"
 
@@ -15,7 +15,7 @@ F4::{
 	send "{tab}"
 
 	; ngày kết thúc vận chuyển
-	send "05122026"
+	send "09122026"
 
 	send "{tab}^a{Delete}"
 

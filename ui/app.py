@@ -7,6 +7,7 @@ from tkinter import ttk
 from ui.theme import COLORS, apply_theme
 from ui.export_tab import ExportTab
 from ui.import_tab import ImportTab
+from ui.congvan_tab import CongVanTab
 
 
 class AppGUI(tk.Tk):
@@ -37,7 +38,7 @@ class AppGUI(tk.Tk):
 
         tk.Label(
             header_frame,
-            text="Xuất Khẩu: DO & Booking -> BK, Mẫu 25, MaXuat, CV Đóng Ghép, fillScript.ahk | Nhập Khẩu: Tờ Khai HQ -> CV Chia Tách & Nhập Kho",
+            text="Xuất Khẩu: DO & Booking | Nhập Khẩu: Tờ Khai HQ -> CV Chia Tách & Nhập Kho | Cắt Công Văn: Tách CongVan.pdf tự động",
             font=('Segoe UI', 9),
             fg='#94A3B8',
             bg=COLORS['PRIMARY']
@@ -55,9 +56,12 @@ class AppGUI(tk.Tk):
         self.import_tab = ImportTab(self.notebook)
         self.notebook.add(self.import_tab, text="   📥   NHẬP KHẨU (TỜ KHAI HQ)   ")
 
+        self.congvan_tab = CongVanTab(self.notebook)
+        self.notebook.add(self.congvan_tab, text="   ✂️   CẮT CÔNG VĂN (PDF)   ")
+
     # Backward-compatible attribute forwarding for callers expecting flat AppGUI attributes
     def __getattr__(self, name):
-        for tab_attr in ('export_tab', 'import_tab'):
+        for tab_attr in ('export_tab', 'import_tab', 'congvan_tab'):
             tab = self.__dict__.get(tab_attr)
             if tab is not None and hasattr(tab, name):
                 return getattr(tab, name)

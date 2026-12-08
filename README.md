@@ -20,6 +20,13 @@
   - `CV CHIA TÁCH 2026BT-VHD.docx`: Công văn chia tách hàng hóa gửi Hải quan Đình Vũ.
   - `NhapKho.xlsx`: Báo cáo tồn kho nhập kho Vidifi kèm công thức tự động `=F{r}-I{r}`.
 
+### 3. Luồng Cắt Công Văn PDF (Tab **Cắt Công Văn**)
+- **Đầu vào**: Tệp PDF công văn scan gộp nhiều bản (`CongVan.pdf`).
+- **Xử lý tự động**:
+  - Tự động loại bỏ trang trắng (khi scan 2 mặt).
+  - Nhận diện tiêu đề (`CV ĐÓNG GHÉP` / `CV CHIA TÁCH`) và số công văn bằng OCR offline (`rapidocr-onnxruntime`), tự gộp các trang tiếp nối không có tiêu đề vào công văn liền trước.
+  - Cắt tệp PDF gốc giữ nguyên chất lượng ảnh qua `pypdfium2`.
+
 ---
 
 ## Cấu Trúc Dự Án
@@ -94,9 +101,15 @@ python cli.py --do "path/to/DO.xlsx" --bk "path/to/Booking.pdf" --inv "path/to/I
 python cli.py --tokhai "path/to/ToKhaiHQ.xls" --plhd 359 --date "12/11/2026" --out "output"
 ```
 
+**Cắt PDF Công văn:**
+```bash
+python cli.py --congvan "path/to/CongVan.pdf" --out "output"
+```
+
 ### 4. Chạy Kiểm Thử Tự Động
 ```bash
 python tests/test_export_samples.py
 python tests/test_import_samples.py
+python tests/test_congvan_split.py
 python tests/test_gui_smoke.py
 ```

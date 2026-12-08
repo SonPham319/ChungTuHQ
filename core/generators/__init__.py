@@ -6,6 +6,7 @@ from core.generators.maxuat_excel import generate_ma_xuat_excel
 from core.generators.nhapkho_excel import generate_nhapkho_excel
 from core.generators.cv_word import generate_cv_dong_ghep_docx, generate_cv_chia_tach_docx
 from core.generators.ahk_script import generate_fill_script_ahk
+from core.generators.pdf_splitter import split_congvan_pdf
 
 __all__ = [
     'to_date_obj',
@@ -17,4 +18,5 @@ __all__ = [
     'generate_cv_dong_ghep_docx',
     'generate_cv_chia_tach_docx',
     'generate_fill_script_ahk',
+    'split_congvan_pdf',
 ]
