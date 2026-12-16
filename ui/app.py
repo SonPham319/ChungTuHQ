@@ -57,7 +57,7 @@ class AppGUI(tk.Tk):
         self.notebook.add(self.import_tab, text="   📥   NHẬP KHẨU (TỜ KHAI HQ)   ")
 
         self.congvan_tab = CongVanTab(self.notebook)
-        self.notebook.add(self.congvan_tab, text="   ✂️   CẮT CÔNG VĂN (PDF)   ")
+        self.notebook.add(self.congvan_tab, text="   ✂️   CẮT PDF (CÔNG VĂN & TỜ KHAI)   ")
 
     # Backward-compatible attribute forwarding for callers expecting flat AppGUI attributes
     def __getattr__(self, name):

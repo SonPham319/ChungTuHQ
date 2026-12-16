@@ -63,28 +63,41 @@ def ocr_header_text(pil_img, header_ratio=0.28):
 
 def _parse_header_metadata(text):
     """
-    Parse document type ('CV ĐÓNG GHÉP' or 'CV CHIA TÁCH') and document number
-    (e.g. '1034/2026/BT-VHD') from header text.
-    Returns (doc_type, raw_so_cv, clean_so_cv) or (None, '', '') if continuation page.
+    Parse document type and identifier from header text.
+    Supports:
+      1. Cong Van ('CV ĐÓNG GHÉP' / 'CV CHIA TÁCH') with number like '1034/2026/BT-VHD'
+      2. To Khai Van Chuyen ('TỜ KHAI VC') with 12-digit number like '500680947030'
+    Returns (doc_type, raw_id, output_filename_stem) or (None, '', '') if continuation page.
     """
     if not text or not text.strip():
         return None, '', ''
 
     norm_upper = _strip_accents(text).upper()
 
-    # Detect official header cues (prevents body continuation text like "việc đóng ghép hàng hóa"
-    # from being mistaken for a new document header)
-    has_header_cue = any(
+    # --- 1. Check To Khai Van Chuyen (Thông tin phê duyệt khai báo vận chuyển) FIRST ---
+    compact = re.sub(r'\s+', '', norm_upper)
+    is_tokhai_vc = (
+        ('KHAI' in compact and 'VANCHUYEN' in compact)
+        or 'PHEDUYETKHAIBAO' in compact
+    )
+    if is_tokhai_vc:
+        m_tk = re.search(r'\b(\d{12})\b', norm_upper)
+        if m_tk:
+            tk_no = m_tk.group(1)
+            return 'TỜ KHAI VC', tk_no, tk_no
+        return 'TỜ KHAI VC', '', ''
+
+    # --- 2. Check Cong Van (CV ĐÓNG GHÉP / CV CHIA TÁCH) ---
+    has_cv_header_cue = any(
         cue in norm_upper
-        for cue in ('THONG BAO', 'CONG HOA', 'DOC LAP', 'KINH GUI', 'VIDIFI DUYEN HAI')
+        for cue in ('THONG BAO', 'CONG HOA', 'DOC LAP', 'KINH GUI')
     )
 
-    # Detect document number: e.g. 1034/2026/BT-VHD (tolerate OCR '/' as '|' or '\')
     raw_so_cv = ''
     clean_so_cv = ''
 
     m = re.search(
-        r'(\d{2,6})\s*[/\\|]\s*(20\d{2})\s*[/\\|]\s*([A-Z0-9]{1,5}\s*-\s*[A-Z0-9]{1,5})',
+        r'(?<![/\d])(\d{2,6})\s*[/\\|]\s*(20\d{2})\s*[/\\|]\s*([A-Z0-9]{1,5}\s*-\s*[A-Z0-9]{1,5})',
         norm_upper
     )
     if m:
@@ -94,26 +107,30 @@ def _parse_header_metadata(text):
         raw_so_cv = f"{num}/{year}/{suffix}"
         clean_so_cv = f"{num}{year}{suffix}"
     else:
-        m2 = re.search(r'(\d{2,6})\s*[/\\|]\s*(20\d{2})', norm_upper)
-        if m2 and (has_header_cue or 'BT' in norm_upper or 'VHD' in norm_upper):
+        m2 = re.search(r'(?<![/\d])(\d{2,6})\s*[/\\|]\s*(20\d{2})(?![/\d])', norm_upper)
+        if m2 and (has_cv_header_cue or 'BT' in norm_upper or 'VHD' in norm_upper):
             num = m2.group(1)
             year = m2.group(2)
             raw_so_cv = f"{num}/{year}/BT-VHD"
             clean_so_cv = f"{num}{year}BT-VHD"
 
-    # Only classify document type when this page actually has an official header or document number
-    doc_type = None
-    if has_header_cue or raw_so_cv:
+    cv_type = None
+    if has_cv_header_cue or raw_so_cv:
         if ('THONG BAO DONG GHEP' in norm_upper
                 or ('THONG BAO' in norm_upper and 'GHEP' in norm_upper)
                 or (raw_so_cv and ('DONG GHEP' in norm_upper or 'GHEP' in norm_upper))):
-            doc_type = 'CV ĐÓNG GHÉP'
+            cv_type = 'CV ĐÓNG GHÉP'
         elif ('THONG BAO CHIA TACH' in norm_upper
               or ('THONG BAO' in norm_upper and 'TACH' in norm_upper)
               or (raw_so_cv and ('CHIA TACH' in norm_upper or 'TACH' in norm_upper))):
-            doc_type = 'CV CHIA TÁCH'
+            cv_type = 'CV CHIA TÁCH'
 
-    return doc_type, raw_so_cv, clean_so_cv
+    if cv_type or raw_so_cv:
+        effective_type = cv_type or 'CV'
+        stem = f"{effective_type} {clean_so_cv}" if clean_so_cv else ''
+        return effective_type, raw_so_cv, stem
+
+    return None, '', ''
 
 
 def analyze_congvan_pdf(filepath, skip_blank=True):
@@ -165,20 +182,28 @@ def analyze_congvan_pdf(filepath, skip_blank=True):
                 hi_img = pdf_doc[idx].render(scale=2.0).to_pil()
                 header_text = ocr_header_text(hi_img)
 
-            doc_type, raw_so_cv, clean_so_cv = _parse_header_metadata(header_text)
-            is_new_doc = bool(doc_type or raw_so_cv)
+            doc_type, raw_id, filename_stem = _parse_header_metadata(header_text)
+            is_header = bool(doc_type or raw_id)
 
-            if is_new_doc:
+            # Group consecutive pages with the same To Khai number (e.g. 1/3, 2/3, 3/3)
+            if (is_header and current_doc is not None
+                    and doc_type == 'TỜ KHAI VC'
+                    and current_doc.get('doc_type') == 'TỜ KHAI VC'
+                    and raw_id and raw_id == current_doc.get('so_cv')):
+                current_doc['pages'].append(page_num)
+                continue
+
+            if is_header:
                 effective_type = doc_type or 'CV'
-                if clean_so_cv:
-                    filename = f"{effective_type} {clean_so_cv}.pdf"
+                if filename_stem:
+                    filename = f"{filename_stem}.pdf"
                 else:
                     filename = f"{effective_type}_trang_{page_num}.pdf"
 
                 current_doc = {
                     'index': len(documents) + 1,
                     'doc_type': effective_type,
-                    'so_cv': raw_so_cv,
+                    'so_cv': raw_id,
                     'pages': [page_num],
                     'output_filename': filename,
                     'header_text': header_text,

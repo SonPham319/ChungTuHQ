@@ -8,9 +8,11 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # Directories
 TEMPLATES_DIR = os.path.join(BASE_DIR, "templates")
-EXPORT_SAMPLES_DIR = os.path.join(BASE_DIR, "ResultExample")
-IMPORT_SAMPLES_DIR = os.path.join(BASE_DIR, "ResultExampleImport")
-CONGVAN_SAMPLES_DIR = os.path.join(BASE_DIR, "ResultExampleCongVan")
+SAMPLES_ROOT_DIR = os.path.join(BASE_DIR, "ResultExample")
+EXPORT_SAMPLES_DIR = os.path.join(SAMPLES_ROOT_DIR, "ResultExampleExport")
+IMPORT_SAMPLES_DIR = os.path.join(SAMPLES_ROOT_DIR, "ResultExampleImport")
+CONGVAN_SAMPLES_DIR = os.path.join(SAMPLES_ROOT_DIR, "ResultExampleCongVan")
+TOKHAI_SAMPLES_DIR = os.path.join(SAMPLES_ROOT_DIR, "ResultExampleToKhai")
 
 # Template file paths
 BK_TEMPLATE_PATH = os.path.join(TEMPLATES_DIR, "BK_template.xlsx")

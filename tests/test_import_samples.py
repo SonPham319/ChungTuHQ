@@ -1,5 +1,5 @@
 """
-Regression tests for all 3 Import sample folders in ResultExampleImport/.
+Regression tests for all 3 Import sample folders in ResultExample/ResultExampleImport/.
 Verifies 100% match for CV CHIA TÁCH 2026BT-VHD.docx and NhapKho.xlsx.
 """
 import glob

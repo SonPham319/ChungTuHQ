@@ -1,5 +1,5 @@
 """
-Regression tests for all 5 Export sample folders in ResultExample/.
+Regression tests for all 5 Export sample folders in ResultExample/ResultExampleExport/.
 Verifies 100% match for BK.xlsx, mẫu 25 NQ.xlsx, MaXuat.xlsx, CV ĐÓNG GHÉP, and fillScript.ahk.
 """
 import glob

@@ -6,7 +6,7 @@ import re
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
-from config import CONGVAN_SAMPLES_DIR
+from config import CONGVAN_SAMPLES_DIR, TOKHAI_SAMPLES_DIR
 from services import analyze_congvan_file, split_congvan_documents
 from ui.theme import COLORS
 
@@ -52,7 +52,7 @@ class CongVanTab(tk.Frame):
         # 1. Top Card: Input PDF & Output Directory
         top_card = tk.LabelFrame(
             self,
-            text=" 1. Chọn Tệp PDF Công Văn & Thư Mục Xuất ",
+            text=" 1. Chọn Tệp PDF (Công Văn / Tờ Khai) & Thư Mục Xuất ",
             font=('Segoe UI', 10, 'bold'),
             fg=primary,
             bg=card_bg,
@@ -66,7 +66,7 @@ class CongVanTab(tk.Frame):
         r0.pack(fill='x', pady=(0, 8))
 
         ttk.Button(
-            r0, text="📄 Chọn Tệp CongVan.pdf...", style='Primary.TButton',
+            r0, text="📄 Chọn Tệp PDF...", style='Primary.TButton',
             command=self.browse_pdf_file
         ).pack(side='left', padx=(0, 6))
 
@@ -79,6 +79,12 @@ class CongVanTab(tk.Frame):
             ttk.Button(
                 r0, text="📌 Nạp Mẫu CongVan.pdf", style='Outline.TButton',
                 command=self.load_sample_pdf
+            ).pack(side='left', padx=(0, 6))
+
+        if os.path.exists(os.path.join(TOKHAI_SAMPLES_DIR, "ToKhai.pdf")):
+            ttk.Button(
+                r0, text="📌 Nạp Mẫu ToKhai.pdf", style='Outline.TButton',
+                command=self.load_sample_tokhai_pdf
             ).pack(side='left')
 
         # Row 1: PDF file path
@@ -232,6 +238,15 @@ class CongVanTab(tk.Frame):
             return
         self.pdf_path_var.set(os.path.abspath(sample_pdf))
         self.out_dir_var.set(os.path.abspath(CONGVAN_SAMPLES_DIR))
+        self.analyze_pdf()
+
+    def load_sample_tokhai_pdf(self):
+        sample_pdf = os.path.join(TOKHAI_SAMPLES_DIR, "ToKhai.pdf")
+        if not os.path.exists(sample_pdf):
+            messagebox.showwarning("Không tìm thấy mẫu", f"Không tìm thấy tệp mẫu:\n{sample_pdf}")
+            return
+        self.pdf_path_var.set(os.path.abspath(sample_pdf))
+        self.out_dir_var.set(os.path.abspath(TOKHAI_SAMPLES_DIR))
         self.analyze_pdf()
 
     def browse_pdf_file(self):

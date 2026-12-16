@@ -20,11 +20,11 @@
   - `CV CHIA TÁCH 2026BT-VHD.docx`: Công văn chia tách hàng hóa gửi Hải quan Đình Vũ.
   - `NhapKho.xlsx`: Báo cáo tồn kho nhập kho Vidifi kèm công thức tự động `=F{r}-I{r}`.
 
-### 3. Luồng Cắt Công Văn PDF (Tab **Cắt Công Văn**)
-- **Đầu vào**: Tệp PDF công văn scan gộp nhiều bản (`CongVan.pdf`).
+### 3. Luồng Cắt PDF (Tab **Cắt PDF - Công Văn & Tờ Khai**)
+- **Đầu vào**: Tệp PDF scan gộp nhiều bản (`CongVan.pdf` hoặc `ToKhai.pdf`).
 - **Xử lý tự động**:
   - Tự động loại bỏ trang trắng (khi scan 2 mặt).
-  - Nhận diện tiêu đề (`CV ĐÓNG GHÉP` / `CV CHIA TÁCH`) và số công văn bằng OCR offline (`rapidocr-onnxruntime`), tự gộp các trang tiếp nối không có tiêu đề vào công văn liền trước.
+  - Nhận diện tiêu đề (`CV ĐÓNG GHÉP`, `CV CHIA TÁCH`, hoặc `TỜ KHAI VC` - *Thông tin phê duyệt khai báo vận chuyển*) cùng số công văn / số tờ khai 12 chữ số bằng OCR offline (`rapidocr-onnxruntime`), tự gộp các trang tiếp nối hoặc cùng số tờ khai.
   - Cắt tệp PDF gốc giữ nguyên chất lượng ảnh qua `pypdfium2`.
 
 ---
