@@ -152,27 +152,37 @@ def parse_packing_list_pdf(filepath):
         info['total_volume_m3'] = round(total_cm3 / 1_000_000.0, 2)
         return info
 
-    # 2. Pallet dimensions ("Dims (include pallet)")
+    # 2. Pallet dimensions ("Dims (include pallet)" or "Dims (w / pallet)" / "Dims (w/pallet)")
+    pallet_header_re = re.compile(r'(?:include\s*pallet|dims?\s*\([^)]*pallet)', re.IGNORECASE)
+    pallet_dim_re = re.compile(r'kgs\s*(\d+(?:\.\d+)?)\s*\*\s*(\d+(?:\.\d+)?)\s*\*\s*(\d+(?:\.\d+)?)\s*cm', re.IGNORECASE)
     pallet_vols = []
     with pdfplumber.open(filepath) as pdf:
         for page in pdf.pages:
-            recon_lines = _reconstruct_page_lines(page)
-            has_pallet_header = any('include pallet' in ln.lower() for ln in recon_lines)
-            if not has_pallet_header:
-                continue
-            in_pallet_section = False
-            for ln in recon_lines:
-                if 'include pallet' in ln.lower():
-                    in_pallet_section = True
+            # Try char-reconstructed lines first (handles rotated/tightly-spaced tables),
+            # then fall back to plain extracted lines if no pallet dims were found.
+            candidate_line_sets = [_reconstruct_page_lines(page), (page.extract_text() or '').splitlines()]
+            for lines in candidate_line_sets:
+                if not any(pallet_header_re.search(ln) for ln in lines):
                     continue
-                if in_pallet_section:
-                    if 'total plt' in ln.lower() or 'total carton' in ln.lower():
-                        break
-                    m_pal = re.search(r'kgs\s*(\d+(?:\.\d+)?)\s*\*\s*(\d+(?:\.\d+)?)\s*\*\s*(\d+(?:\.\d+)?)\s*cm', ln, re.IGNORECASE)
-                    if m_pal:
-                        l, w, h = float(m_pal.group(1)), float(m_pal.group(2)), float(m_pal.group(3))
+                found_on_page = []
+                in_pallet_section = False
+                for ln in lines:
+                    if pallet_header_re.search(ln):
+                        in_pallet_section = True
+                        continue
+                    if in_pallet_section:
+                        ln_low = ln.lower()
+                        if 'total plt' in ln_low or 'total pallet' in ln_low or 'total carton' in ln_low:
+                            break
+                        m_pal = pallet_dim_re.search(ln)
+                        if m_pal:
+                            l, w, h = float(m_pal.group(1)), float(m_pal.group(2)), float(m_pal.group(3))
+                            found_on_page.append((l, w, h))
+                if found_on_page:
+                    for l, w, h in found_on_page:
                         pallet_vols.append(l * w * h)
                         info['dimensions_detail'].append(f"Pallet({l:g}*{w:g}*{h:g}cm)")
+                    break
 
     if pallet_vols:
         info['total_volume_m3'] = round(sum(pallet_vols) / 1_000_000.0, 2)

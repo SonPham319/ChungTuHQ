@@ -39,7 +39,11 @@ F4::{
 	; mã hs
 	send "8544"
 
-	send "{tab}{tab}{tab}{tab}{tab}{tab}{tab}{tab}"
+	send "{tab}"
+
+	send "HAWB: 6187791148"
+
+	send "{tab}{tab}{tab}{tab}{tab}{tab}{tab}"
 
 	; mã iso của nước ship đến
 	send "US"
