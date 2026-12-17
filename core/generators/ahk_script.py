@@ -94,6 +94,14 @@ def generate_fill_script_ahk(delivery_info, booking_info, invoice_info, pl_info,
 SendMode "Input"
 SetTitleMatchMode 2
 
+DetectHiddenWindows true
+myTitle := A_ScriptFullPath " ahk_class AutoHotkey"
+
+for hwnd in WinGetList("ahk_class AutoHotkey") {{
+    if (hwnd != WinExist(myTitle))
+        WinClose(hwnd)
+}}
+
 F4::{{
 \t; ngày bắt đầu vận chuyển (ngày làm chứng từ)
 \tsend "{_ahk_escape(start_date_str)}"

@@ -39,7 +39,11 @@ F4::{
 	; mã hs
 	send "8517"
 
-	send "{tab}{tab}{tab}{tab}{tab}{tab}{tab}{tab}"
+	send "{tab}"
+
+	send "HAWB: 45T0519646"
+
+	send "{tab}{tab}{tab}{tab}{tab}{tab}{tab}"
 
 	; mã iso của nước ship đến
 	send "MY"
