@@ -32,6 +32,7 @@ def parse_booking_awb(filepath, ref_date=None):
         'file_type': 'excel' if fl.endswith(('.xlsx', '.xls')) else 'pdf',
         'carrier': 'AIR',
         'bk_no': '',
+        'hawb': '',
         'flight': '',
         'flight_date': '',
         'warehouse': '',
@@ -50,6 +51,10 @@ def parse_booking_awb(filepath, ref_date=None):
                     below = str(ws.cell(r + 1, c).value or '').strip()
                     if below and (re.search(r'\d{3}-\d+', below) or len(below) >= 8):
                         info['bk_no'] = below
+                if 'HAWB' in val_u and not info['hawb']:
+                    below = str(ws.cell(r + 1, c).value or '').strip()
+                    if below and len(below) >= 4:
+                        info['hawb'] = below
                 if 'FLIGHT' in val_u and not info['flight']:
                     below = str(ws.cell(r + 1, c).value or '').strip()
                     if below:
@@ -121,6 +126,9 @@ def parse_booking_awb(filepath, ref_date=None):
             m_mawb = re.search(r'MAWB:\s*([\d\s\-]+)', full_text)
             if m_mawb:
                 info['bk_no'] = m_mawb.group(1).replace(' ', '').strip()
+            m_hawb = re.search(r'HAWB(?:\s*No\.?)?\s*[:#]\s*([A-Za-z0-9\-]+)', full_text, re.IGNORECASE)
+            if m_hawb:
+                info['hawb'] = m_hawb.group(1).strip()
             m_fl = re.search(r'Flight\s*(?:\(estimated\))?:\s*([A-Za-z0-9]+)(?:\s*/\s*([0-9A-Za-z\s]+))?', full_text, re.IGNORECASE)
             if m_fl:
                 info['flight'] = m_fl.group(1).strip()
@@ -156,5 +164,11 @@ def parse_booking_awb(filepath, ref_date=None):
                             break
                 except Exception:
                     pass
+
+    # Generic fallback for HAWB in any PDF booking/AWB
+    if not info['hawb']:
+        m_hawb = re.search(r'HAWB(?:\s*No\.?)?\s*[:#]\s*([A-Za-z0-9\-]+)', full_text, re.IGNORECASE)
+        if m_hawb:
+            info['hawb'] = m_hawb.group(1).strip()
 
     return info

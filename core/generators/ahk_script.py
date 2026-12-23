@@ -38,6 +38,7 @@ def generate_fill_script_ahk(delivery_info, booking_info, invoice_info, pl_info,
         end_hour = '12'
 
     bk_no = str(booking_info.get('bk_no', '')).strip()
+    hawb = str(booking_info.get('hawb', '') or '').strip()
 
     qty_by_name = {}
     for it in delivery_info.get('grouped_items', []):
@@ -89,6 +90,15 @@ def generate_fill_script_ahk(delivery_info, booking_info, invoice_info, pl_info,
     vol = float((pl_info or {}).get('total_volume_m3', 0) or 0)
     vol_str = str(round(vol, 2))
 
+    if hawb:
+        hawb_block = (
+            '\tsend "{tab}"\n\n'
+            f'\tsend "HAWB: {_ahk_escape(hawb)}"\n\n'
+            '\tsend "{tab}{tab}{tab}{tab}{tab}{tab}{tab}"'
+        )
+    else:
+        hawb_block = '\tsend "{tab}{delete}{tab}{tab}{tab}{tab}{tab}{tab}{tab}"'
+
     script_content = f'''#Requires AutoHotkey v2.0
 #SingleInstance Force
 SendMode "Input"
@@ -138,7 +148,7 @@ F4::{{
 \t; mã hs
 \tsend "{_ahk_escape(ma_hs)}"
 
-\tsend "{{tab}}{{tab}}{{tab}}{{tab}}{{tab}}{{tab}}{{tab}}{{tab}}"
+{hawb_block}
 
 \t; mã iso của nước ship đến
 \tsend "{_ahk_escape(iso_code)}"

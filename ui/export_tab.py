@@ -148,20 +148,24 @@ class ExportTab(tk.Frame):
         eb_grid.pack(fill='x')
 
         tk.Label(eb_grid, text="Số BK:", font=('Segoe UI', 9), bg=card_bg).grid(row=0, column=0, sticky='w')
-        self.edit_bk_no = ttk.Entry(eb_grid, width=22, font=('Segoe UI', 9))
-        self.edit_bk_no.grid(row=0, column=1, padx=(4, 15), sticky='w')
+        self.edit_bk_no = ttk.Entry(eb_grid, width=20, font=('Segoe UI', 9))
+        self.edit_bk_no.grid(row=0, column=1, padx=(4, 10), sticky='w')
 
-        tk.Label(eb_grid, text="Số PTVC (BK):", font=('Segoe UI', 9), bg=card_bg).grid(row=0, column=2, sticky='w')
-        self.edit_flight = ttk.Entry(eb_grid, width=15, font=('Segoe UI', 9))
-        self.edit_flight.grid(row=0, column=3, padx=(4, 15), sticky='w')
+        tk.Label(eb_grid, text="HAWB:", font=('Segoe UI', 9), bg=card_bg).grid(row=0, column=2, sticky='w')
+        self.edit_hawb = ttk.Entry(eb_grid, width=16, font=('Segoe UI', 9))
+        self.edit_hawb.grid(row=0, column=3, padx=(4, 10), sticky='w')
 
-        tk.Label(eb_grid, text="PTVC / Ngày (M25):", font=('Segoe UI', 9), bg=card_bg).grid(row=0, column=4, sticky='w')
-        self.edit_flight_date = ttk.Entry(eb_grid, width=18, font=('Segoe UI', 9))
-        self.edit_flight_date.grid(row=0, column=5, padx=(4, 15), sticky='w')
+        tk.Label(eb_grid, text="Số PTVC (BK):", font=('Segoe UI', 9), bg=card_bg).grid(row=0, column=4, sticky='w')
+        self.edit_flight = ttk.Entry(eb_grid, width=13, font=('Segoe UI', 9))
+        self.edit_flight.grid(row=0, column=5, padx=(4, 10), sticky='w')
 
-        tk.Label(eb_grid, text="Cửa khẩu xuất:", font=('Segoe UI', 9), bg=card_bg).grid(row=0, column=6, sticky='w')
-        self.edit_wh = ttk.Entry(eb_grid, width=14, font=('Segoe UI', 9))
-        self.edit_wh.grid(row=0, column=7, padx=(4, 0), sticky='w')
+        tk.Label(eb_grid, text="PTVC / Ngày (M25):", font=('Segoe UI', 9), bg=card_bg).grid(row=0, column=6, sticky='w')
+        self.edit_flight_date = ttk.Entry(eb_grid, width=16, font=('Segoe UI', 9))
+        self.edit_flight_date.grid(row=0, column=7, padx=(4, 10), sticky='w')
+
+        tk.Label(eb_grid, text="Cửa khẩu xuất:", font=('Segoe UI', 9), bg=card_bg).grid(row=0, column=8, sticky='w')
+        self.edit_wh = ttk.Entry(eb_grid, width=12, font=('Segoe UI', 9))
+        self.edit_wh.grid(row=0, column=9, padx=(4, 0), sticky='w')
 
         # 3. Bottom Card: Items Table & Action Bar
         bottom_card = tk.LabelFrame(
@@ -287,7 +291,7 @@ class ExportTab(tk.Frame):
         self.lbl_qc_dup.config(text="Trùng lặp: -", fg='#475569')
         self.lbl_qc_notes.config(text="Ghi chú: Vui lòng chọn tệp DO, Booking và Thư mục xuất", fg='#475569')
 
-        for entry in (self.edit_bk_no, self.edit_flight, self.edit_flight_date, self.edit_wh):
+        for entry in (self.edit_bk_no, self.edit_hawb, self.edit_flight, self.edit_flight_date, self.edit_wh):
             entry.delete(0, tk.END)
         for row in self.tree.get_children():
             self.tree.delete(row)
@@ -435,6 +439,7 @@ class ExportTab(tk.Frame):
 
         for entry, val in (
             (self.edit_bk_no, self.booking_info.get('bk_no', '')),
+            (self.edit_hawb, self.booking_info.get('hawb', '')),
             (self.edit_flight, self.booking_info.get('flight', '')),
             (self.edit_flight_date, self.booking_info.get('flight_date', '')),
             (self.edit_wh, self.booking_info.get('warehouse', '')),
@@ -481,6 +486,8 @@ class ExportTab(tk.Frame):
 
         if self.edit_bk_no.get().strip():
             self.booking_info['bk_no'] = self.edit_bk_no.get().strip()
+        # HAWB: always sync from entry (if user clears it, nothing will be filled)
+        self.booking_info['hawb'] = self.edit_hawb.get().strip()
         if self.edit_flight.get().strip():
             self.booking_info['flight'] = self.edit_flight.get().strip()
         if self.edit_flight_date.get().strip():

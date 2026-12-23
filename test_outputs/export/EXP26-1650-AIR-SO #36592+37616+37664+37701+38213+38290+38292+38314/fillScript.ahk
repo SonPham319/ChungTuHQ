@@ -3,6 +3,14 @@
 SendMode "Input"
 SetTitleMatchMode 2
 
+DetectHiddenWindows true
+myTitle := A_ScriptFullPath " ahk_class AutoHotkey"
+
+for hwnd in WinGetList("ahk_class AutoHotkey") {
+    if (hwnd != WinExist(myTitle))
+        WinClose(hwnd)
+}
+
 F4::{
 	; ngày bắt đầu vận chuyển (ngày làm chứng từ)
 	send "02112026"
@@ -39,7 +47,11 @@ F4::{
 	; mã hs
 	send "8544"
 
-	send "{tab}{tab}{tab}{tab}{tab}{tab}{tab}{tab}"
+	send "{tab}"
+
+	send "HAWB: 6187791148"
+
+	send "{tab}{tab}{tab}{tab}{tab}{tab}{tab}"
 
 	; mã iso của nước ship đến
 	send "US"
